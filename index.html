@@ -5,26 +5,26 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Matteo Monti</title>
     <link rel="stylesheet" href="./style/style_3.css">
+    <script>document.documentElement.classList.add('js');</script>
+    <script defer src="https://cdn.jsdelivr.net/npm/@tsparticles/slim@3.9.1/tsparticles.slim.bundle.min.js"></script>
+    <script defer src="./js/effects.js"></script>
 </head>
 <body>
     <div id="first-section">
         <header>
             <h1>Matteo Monti</h1>
-            <p>Generative AI Engineer @ Sky Italia | LLMs | Agentic AI</p>
+            <p id="tagline">Generative AI Engineer @ Sky Italia | LLMs | Agentic AI</p>
         </header>
     </div>
-    <div id="particles-js">
-        
-    </div>
-    <script src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
-    <script>
-        particlesJS.load("particles-js", "particlesjs-config.json");
-    </script>
+    <div id="particles-js"></div>
+    <a class="scroll-cue" href="#main-content" aria-label="Scroll to content">
+        <svg viewBox="0 0 24 24" width="32" height="32" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </a>
     
     <section id="main-content" class="main-content">
         <div class="row">
             <div class="column-left">
-                <section class="about-me">
+                <section class="about-me reveal">
                     <img src="./images/propic_square.jpg" alt="Matteo Monti">
                     <h2>Education</h2>
                     <ul>
@@ -33,7 +33,7 @@
                         <li>Diploma Liceo Scientifico delle Scienze Applicate at Liceo Enrico Fermi <br> Cantù, Italy | 2013-2018</li>
                     </ul>
                 </section>
-                <section class="useful-links">
+                <section class="useful-links reveal">
                     <h2>Links</h2>
                     <ul class="no-bullet-list">
                         <li><a href="https://www.linkedin.com/in/matteo-monti-87a7b4296/" target="_blank">LinkedIn</a></li>
@@ -43,7 +43,7 @@
                 </section>
             </div>
             <div class="column-right">
-                <section class="education">
+                <section class="education reveal">
                     
                     <h2>About</h2>
                     
@@ -52,7 +52,7 @@
                         I genuinely enjoy solving complex technical challenges, and I'm currently
                         focusing on LLMs and agentic architectures.</p>
                 </section>
-                <section class="experience">
+                <section class="experience reveal">
                     <h2>Experience</h2>
                     <ul>
                         <li>Generative AI Engineer at Sky Italia <br> Milano, Italy | June 2026 - Present</li>
@@ -60,7 +60,7 @@
                         <li>Master Thesis Student at AIRLab, Politecnico di Milano <br> Milano, Italy | April 2023 - April 2024</li>
                     </ul>
                 </section>
-                <section class="projects">
+                <section class="projects reveal">
                     <h2>Key Projects</h2>
                     <ul>
                         <li>Master’s degree thesis: Neural Architecture Generation with Diffusion

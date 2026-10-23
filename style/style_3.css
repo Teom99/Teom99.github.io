@@ -3,10 +3,14 @@
 
 
 :root {
-    --color: black;
+    --color: #000;
     --text-color: #f0f0f0;
     --accent-color: #16b4f1;
     --font-titles: 'Montserrat', sans-serif;
+}
+
+html {
+    background-color: #000;
 }
 
 body {
@@ -24,6 +28,7 @@ body {
 .about-me img {
     width: 250px;
     height: 250px;
+    filter: grayscale(1) contrast(1.05);
     display: inline-block; /* Change display to inline-block */ 
     vertical-align: top; /* Aligns image to the top of the adjacent text  */
 }
@@ -32,7 +37,10 @@ body {
     display: flex;
     justify-content: center;
     align-items: center;
-    height: 50vh;
+    height: 100vh;
+    height: 100svh; /* visible height on phones, with the browser bars showing */
+    padding: 0 24px;
+    box-sizing: border-box;
     text-align: center;
     z-index: 0; /* Lower than #particles-js */
     pointer-events: none; /* Ignore mouse events */
@@ -46,7 +54,7 @@ body {
     pointer-events: none;
     color: white; /* Ensure text color is visible on the black background */
     z-index: 2; /* Above both #particles-js and #first-section */
-    margin-top: 50vh; /* Adjust as needed to position below the first section */
+    margin-top: 0; /* the full-height #first-section already pushes content below the fold */
     /* Other styles as needed */
 }
 
@@ -64,7 +72,7 @@ body {
 
 
 header {
-    margin-top: 50vh; /* Adjust this value as needed to lower the header */
+    max-width: 640px;
     pointer-events: auto; /* Enable mouse events for the header */
 }
 
@@ -183,5 +191,160 @@ ul {
     to {
         opacity: 1;
         transform: translateY(0); /* Ends at its original position */
+    }
+}
+
+#tagline {
+    font-size: clamp(14px, 4vw, 16px);
+    line-height: 1.5;
+    text-wrap: balance; /* even line lengths when the tagline wraps on phones */
+}
+
+/* Streaming tagline cursor */
+.stream-cursor {
+    display: inline-block;
+    width: 0.5em;
+    height: 1.1em;
+    margin-left: 2px;
+    vertical-align: text-bottom;
+    margin-right: calc(-0.5em - 2px); /* cursor takes no space, so text doesn't shift */
+    background-color: var(--text-color);
+    animation: blink 1s steps(1) infinite;
+    transition: opacity 0.6s ease;
+}
+
+.stream-cursor.done {
+    opacity: 0;
+    animation: none;
+}
+
+.stream-token {
+    visibility: hidden;
+}
+
+.stream-token.shown {
+    visibility: visible;
+}
+
+/* Bullets stay hidden until their item starts streaming */
+.streamable li:not(.streamed)::marker {
+    color: transparent;
+}
+
+/* Ghost pointer on touch screens */
+.ghost-dot {
+    position: absolute;
+    top: -4px;
+    left: -4px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: var(--accent-color);
+    box-shadow: 0 0 10px 3px rgba(22, 180, 241, 0.6);
+    pointer-events: none;
+}
+
+/* Section text uses opacity instead of visibility, so screen readers can read it before it streams in */
+.stream-token.soft {
+    visibility: visible;
+    opacity: 0;
+    transition: opacity 0.08s ease;
+}
+
+.stream-token.soft.shown {
+    opacity: 1;
+}
+
+@keyframes blink {
+    50% { opacity: 0; }
+}
+
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+
+/* Scroll reveal (only hides content when JS is running) */
+.js .reveal {
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+    transition-delay: calc(var(--i, 0) * 120ms);
+}
+
+.js .reveal.is-visible {
+    opacity: 1;
+    transform: none;
+}
+
+/* Particle background dims and blurs as content scrolls over it */
+#particles-js {
+    opacity: calc(1 - var(--bg-progress, 0) * 0.6);
+    filter: blur(calc(var(--bg-progress, 0) * 3px));
+}
+
+/* Scroll cue: appears once the hero has finished streaming */
+html {
+    scroll-behavior: smooth;
+}
+
+.scroll-cue {
+    position: fixed;
+    left: 50%;
+    bottom: calc(28px + env(safe-area-inset-bottom, 0px));
+    transform: translateX(-50%);
+    z-index: 3;
+    color: var(--text-color);
+    text-decoration: none;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.8s ease;
+}
+
+.scroll-cue:hover {
+    text-decoration: none;
+}
+
+.hero-done .scroll-cue {
+    opacity: 0.75;
+    pointer-events: auto;
+}
+
+.hero-done .scroll-cue.hidden {
+    opacity: 0;
+    pointer-events: none;
+}
+
+.scroll-cue svg {
+    animation: nudge 1.8s ease-in-out infinite;
+}
+
+@keyframes nudge {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(6px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+
+    header,
+    .scroll-cue svg {
+        animation: none;
+    }
+
+    .js .reveal {
+        opacity: 1;
+        transform: none;
+        transition: none;
+    }
+
+    #particles-js {
+        filter: none;
     }
 }
