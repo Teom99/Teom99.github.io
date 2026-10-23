@@ -1,0 +1,19 @@
+# Publish only what the live site needs; everything else stays local.
+/*
+!/.gitignore
+!/index.html
+!/courses.html
+!/particlesjs-config.json
+
+!/style/
+/style/*
+!/style/style_3.css
+
+!/images/
+/images/*
+!/images/propic_square.jpg
+
+!/docs/
+/docs/*
+!/docs/CLIP_zero_shot.pdf
+!/docs/what_is_it_like_to_be_a_robot.pdf
