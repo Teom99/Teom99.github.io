@@ -1,87 +1,83 @@
-// Landing page effects: particle background, streaming hero text, scroll reveal.
+// Landing page effects: dithered sphere background, streaming hero text, scroll reveal.
 // (index.html adds the `js` class to <html> before first paint so .reveal content starts hidden.)
 
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-// Particle background (tsParticles slim, config in particlesjs-config.json)
-(async () => {
-    if (!window.tsParticles || !window.loadSlim) return;
-    await loadSlim(tsParticles);
-    const container = await tsParticles.load({ id: 'particles-js', url: 'particlesjs-config.json' });
-    if (container && !reduceMotion && window.matchMedia('(hover: none)').matches) {
-        ghostCursor(container);
-    }
-})();
-
-// Touch screens have no hover, so a visible cyan "ghost" dot drives the grab links instead.
-// It wanders on its own; a touching finger attracts it, and on release it wanders on from there.
-function ghostCursor(container) {
-    const canvas = container.canvas.element;
+// Hero background: a 1-bit dithered sphere, the same look as the favicon, lit from the mouse pointer.
+// The canvas holds one pixel per dither cell and CSS scales it up with crisp edges.
+function ditherSphere() {
+    const canvas = document.getElementById('sphere');
     if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    const CELL = 4; // CSS px per dither pixel
+    const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map(b => (b + 0.5) / 16);
+    let w, h, img, px, cx, cy, r;
 
-    const dot = document.createElement('div');
-    dot.className = 'ghost-dot';
-    canvas.parentElement.append(dot);
-
-    const rect = canvas.getBoundingClientRect();
-    let x = rect.width * 0.5;
-    let y = rect.height * 0.7;
-    let heading = Math.random() * Math.PI * 2;
-    let finger = null; // finger position while the screen is touched
-    let last = performance.now();
-
-    const fingerFrom = e => {
-        const touch = e.touches[e.touches.length - 1];
-        if (!touch) return null;
-        const r = canvas.getBoundingClientRect();
-        return { x: touch.clientX - r.left, y: touch.clientY - r.top };
+    const resize = () => {
+        w = canvas.width = Math.ceil(innerWidth / CELL);
+        h = canvas.height = Math.ceil(innerHeight / CELL);
+        // Exact multiple of the cell size: a fractional scale would make some dither pixels 3px and others 4px
+        canvas.style.width = `${w * CELL}px`;
+        canvas.style.height = `${h * CELL}px`;
+        img = ctx.createImageData(w, h);
+        px = new Uint32Array(img.data.buffer);
+        const wide = innerWidth >= 900; // name on the left, sphere on the right; on phones the sphere sits above the name
+        cx = wide ? w * 0.7 : w / 2;
+        cy = wide ? h / 2 : h * 0.27;
+        r = wide ? Math.min(w * 0.19, h * 0.34) : Math.min(w * 0.36, h * 0.16);
     };
-    // tsParticles moves its own pointer to the finger on touch events; these handlers run after
-    // its listeners and put the pointer straight back on the dot, so the links never jump ahead of it
-    const pointAtDot = () => {
-        const ratio = container.retina.pixelRatio;
-        container.interactivity.mouse.position = { x: x * ratio, y: y * ratio };
-        container.interactivity.status = 'pointermove';
-    };
-    const onTouch = e => { finger = fingerFrom(e); pointAtDot(); };
-    window.addEventListener('touchstart', onTouch, { passive: true });
-    window.addEventListener('touchmove', onTouch, { passive: true });
-    window.addEventListener('touchend', e => { finger = e.touches.length ? fingerFrom(e) : null; pointAtDot(); }, { passive: true });
-    window.addEventListener('touchcancel', () => { finger = null; pointAtDot(); }, { passive: true });
 
-    const step = now => {
+    // Light direction, eased toward a target: the pointer, or a slow orbit until the mouse moves (always on touch screens)
+    const light = [0.85, -0.3, 0.45];
+    let pointer = null;
+    window.addEventListener('pointermove', e => {
+        if (e.pointerType === 'mouse') pointer = [e.clientX / CELL, e.clientY / CELL];
+    }, { passive: true });
+    const target = t => {
+        if (pointer) return [(pointer[0] - cx) / r, (pointer[1] - cy) / r, 0.9];
+        const a = t * 0.35;
+        return [Math.cos(a) * 1.6, -0.5 + Math.sin(a * 0.7) * 0.3, 0.8];
+    };
+
+    const render = gain => {
+        px.fill(0);
+        const len = Math.hypot(...light);
+        const [lx, ly, lz] = light.map(c => c / len);
+        const rim = 1 + 1.2 / r; // one-cell outline so the dark side still reads as round
+        for (let y = Math.max(0, Math.floor(cy - r - 2)); y < Math.min(h, cy + r + 2); y++) {
+            for (let x = Math.max(0, Math.floor(cx - r - 2)); x < Math.min(w, cx + r + 2); x++) {
+                const nx = (x + 0.5 - cx) / r;
+                const ny = (y + 0.5 - cy) / r;
+                const d2 = nx * nx + ny * ny;
+                let shade;
+                if (d2 <= 1) shade = Math.max(0, nx * lx + ny * ly + Math.sqrt(1 - d2) * lz) ** 1.3;
+                else if (d2 <= rim * rim) shade = 0.6;
+                else continue;
+                if (shade * gain > BAYER[(y & 3) * 4 + (x & 3)]) px[y * w + x] = 0xffffffff;
+            }
+        }
+        ctx.putImageData(img, 0, 0);
+    };
+
+    resize();
+    window.addEventListener('resize', () => { resize(); if (reduceMotion) render(1); });
+    if (reduceMotion) return render(1);
+
+    const start = performance.now();
+    let last = start;
+    const frame = now => {
         const dt = Math.min((now - last) / 1000, 0.05);
         last = now;
-        const { width, height } = canvas.getBoundingClientRect();
-
-        if (finger) {
-            // Pulled toward the finger: fast but eased, so it visibly glides in under it
-            const pull = 1 - Math.pow(0.0005, dt);
-            const dx = finger.x - x;
-            const dy = finger.y - y;
-            x += dx * pull;
-            y += dy * pull;
-            if (Math.hypot(dx, dy) > 2) heading = Math.atan2(dy, dx); // keep moving this way after release
-        } else {
-            // Wander: the heading turns smoothly, and steers back toward the middle near the edges
-            const t = now / 1000;
-            heading += (Math.sin(t * 0.7) + 0.6 * Math.sin(t * 1.9 + 1)) * 0.9 * dt;
-            const margin = Math.min(width, height) * 0.12;
-            if (x < margin || x > width - margin || y < margin || y > height - margin) {
-                const toCenter = Math.atan2(height / 2 - y, width / 2 - x);
-                const diff = Math.atan2(Math.sin(toCenter - heading), Math.cos(toCenter - heading));
-                heading += diff * 2.5 * dt;
-            }
-            const speed = 45; // px per second
-            x += Math.cos(heading) * speed * dt;
-            y += Math.sin(heading) * speed * dt;
-        }
-
-        dot.style.transform = `translate(${x}px, ${y}px)`;
-        pointAtDot();
-        requestAnimationFrame(step);
+        const goal = target((now - start) / 1000);
+        const ease = 1 - Math.pow(0.02, dt);
+        for (let i = 0; i < 3; i++) light[i] += (goal[i] - light[i]) * ease;
+        // Fades in from sparse to dense pixels on load, and thins out again as the page scrolls
+        const intro = Math.min((now - start) / 2200, 1);
+        const scroll = Math.min(scrollY / innerHeight, 1);
+        render((1 - (1 - intro) ** 3) * (1 - scroll * 0.75));
+        requestAnimationFrame(frame);
     };
-    requestAnimationFrame(step);
+    requestAnimationFrame(frame);
 }
 
 // Name and tagline "stream" in like an LLM response, sharing one blinking cursor
@@ -185,29 +181,18 @@ function revealOnScroll() {
     });
 }
 
-// Particle background dims and blurs as content scrolls over it; the scroll cue hides once scrolling starts
-function fadeBackgroundOnScroll() {
-    const bg = document.getElementById('particles-js');
+// The scroll cue hides once scrolling starts
+function hideCueOnScroll() {
     const cue = document.querySelector('.scroll-cue');
-    if (!bg) return;
-    let ticking = false;
-    const update = () => {
-        const progress = Math.min(window.scrollY / window.innerHeight, 1);
-        bg.style.setProperty('--bg-progress', progress.toFixed(3));
-        cue?.classList.toggle('hidden', progress > 0.05);
-        ticking = false;
-    };
-    window.addEventListener('scroll', () => {
-        if (!ticking) {
-            ticking = true;
-            requestAnimationFrame(update);
-        }
-    }, { passive: true });
+    if (!cue) return;
+    const update = () => cue.classList.toggle('hidden', scrollY > innerHeight * 0.05);
+    window.addEventListener('scroll', update, { passive: true });
     update();
 }
 
 document.addEventListener('DOMContentLoaded', () => {
+    ditherSphere();
     streamHero();
     revealOnScroll();
-    fadeBackgroundOnScroll();
+    hideCueOnScroll();
 });

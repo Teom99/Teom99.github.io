@@ -42,7 +42,8 @@ body {
     padding: 0 24px;
     box-sizing: border-box;
     text-align: center;
-    z-index: 0; /* Lower than #particles-js */
+    position: relative;
+    z-index: 1; /* Above the #sphere canvas */
     pointer-events: none; /* Ignore mouse events */
     background-color: transparent; /* Ensure it's transparent */
 }
@@ -53,7 +54,7 @@ body {
     background-color: rgba(0, 0, 0, 0.8);
     pointer-events: none;
     color: white; /* Ensure text color is visible on the black background */
-    z-index: 2; /* Above both #particles-js and #first-section */
+    z-index: 2; /* Above both #sphere and #first-section */
     margin-top: 0; /* the full-height #first-section already pushes content below the fold */
     /* Other styles as needed */
 }
@@ -84,13 +85,22 @@ header {
 }
 
 
-#particles-js {
+#sphere {
     position: fixed;
     top: 0;
     left: 0;
-    width: 100%;
-    height: 100vh;
-    z-index: 1; /* Place it above the #first-section in the stacking context */
+    z-index: 0;
+    pointer-events: none;
+    image-rendering: pixelated; /* one canvas pixel per dither cell, scaled up with hard edges */
+}
+
+/* Wide screens: name on the left, the sphere fills the right half */
+@media (min-width: 900px) {
+    #first-section {
+        justify-content: flex-start;
+        padding-left: 10vw;
+        text-align: left;
+    }
 }
 
 
@@ -226,19 +236,6 @@ ul {
     visibility: visible;
 }
 
-/* Ghost pointer on touch screens */
-.ghost-dot {
-    position: absolute;
-    top: -4px;
-    left: -4px;
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background-color: var(--accent-color);
-    box-shadow: 0 0 10px 3px rgba(22, 180, 241, 0.6);
-    pointer-events: none;
-}
-
 @keyframes blink {
     50% { opacity: 0; }
 }
@@ -263,12 +260,6 @@ ul {
 .js .reveal.is-visible {
     opacity: 1;
     transform: none;
-}
-
-/* Particle background dims and blurs as content scrolls over it */
-#particles-js {
-    opacity: calc(1 - var(--bg-progress, 0) * 0.6);
-    filter: blur(calc(var(--bg-progress, 0) * 3px));
 }
 
 /* Scroll cue: appears once the hero has finished streaming */
@@ -326,9 +317,5 @@ html {
         opacity: 1;
         transform: none;
         transition: none;
-    }
-
-    #particles-js {
-        filter: none;
     }
 }
