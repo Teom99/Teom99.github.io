@@ -3,6 +3,7 @@
 !/.gitignore
 !/index.html
 !/courses.html
+!/particlesjs-config.json
 !/js/
 
 !/style/
