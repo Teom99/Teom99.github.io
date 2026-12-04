@@ -13,6 +13,7 @@
 !/images/
 /images/*
 !/images/propic_square.jpg
+!/images/favicon.svg
 
 !/docs/
 /docs/*

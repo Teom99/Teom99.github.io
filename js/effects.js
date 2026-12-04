@@ -1,4 +1,4 @@
-// Landing page effects: particle background, streaming hero and section text, scroll reveal.
+// Landing page effects: particle background, streaming hero text, scroll reveal.
 // (index.html adds the `js` class to <html> before first paint so .reveal content starts hidden.)
 
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -128,31 +128,6 @@ function prepareStream(el, tokenize) {
     return tokens;
 }
 
-// Same idea for a whole section: every text node is split into hidden tokens in place,
-// so links, line breaks and layout stay exactly as in the HTML
-function prepareSectionStream(section) {
-    const walker = document.createTreeWalker(section, NodeFilter.SHOW_TEXT, {
-        acceptNode: node => node.textContent.trim() ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT,
-    });
-    const textNodes = [];
-    while (walker.nextNode()) textNodes.push(walker.currentNode);
-
-    section.classList.add('streamable');
-    const tokens = [];
-    for (const node of textNodes) {
-        const fragment = document.createDocumentFragment();
-        for (const token of llmTokens(node.textContent)) {
-            const span = document.createElement('span');
-            span.className = 'stream-token soft';
-            span.textContent = token;
-            fragment.append(span);
-            tokens.push(span);
-        }
-        node.replaceWith(fragment);
-    }
-    return tokens;
-}
-
 function createCursor() {
     const cursor = document.createElement('span');
     cursor.className = 'stream-cursor';
@@ -164,8 +139,6 @@ async function stream(tokens, cursor, minDelay, maxDelay) {
     tokens[0].before(cursor);
     for (const token of tokens) {
         token.classList.add('shown');
-        // A list item's bullet appears together with its first token
-        token.closest('li')?.classList.add('streamed');
         token.after(cursor);
         await wait(minDelay + Math.random() * (maxDelay - minDelay));
     }
@@ -183,40 +156,26 @@ async function streamHero() {
     const taglineTokens = prepareStream(tagline, llmTokens);
     const cursor = createCursor();
 
-    await wait(600);
-    await stream(nameTokens, cursor, 70, 150);
-    await wait(450);
-    await stream(taglineTokens, cursor, 70, 170);
+    await wait(300);
+    await stream(nameTokens, cursor, 35, 75);
+    await wait(200);
+    await stream(taglineTokens, cursor, 30, 70);
     document.documentElement.classList.add('hero-done');
     await wait(2500);
     cursor.classList.add('done');
 }
 
-// Streams a section's text at a readable pace: long sections take about 5 seconds, short ones go token by token
-async function streamSection(tokens) {
-    if (!tokens.length) return;
-    const perToken = Math.min(90, Math.max(40, 5000 / tokens.length));
-    const cursor = createCursor();
-    await wait(250);
-    await stream(tokens, cursor, perToken * 0.5, perToken * 1.5);
-    await wait(1200);
-    cursor.classList.add('done');
-    setTimeout(() => cursor.remove(), 800);
-}
-
-// Sections fade in as they enter the viewport, then their text streams in
+// Sections fade in as they enter the viewport
 function revealOnScroll() {
     const sections = document.querySelectorAll('.reveal');
     if (reduceMotion || !('IntersectionObserver' in window)) {
         sections.forEach(s => s.classList.add('is-visible'));
         return;
     }
-    const sectionTokens = new Map([...sections].map(s => [s, prepareSectionStream(s)]));
     const observer = new IntersectionObserver(entries => {
         entries.forEach(entry => {
             if (!entry.isIntersecting) return;
             entry.target.classList.add('is-visible');
-            streamSection(sectionTokens.get(entry.target));
             observer.unobserve(entry.target);
         });
     }, { threshold: 0.15 });

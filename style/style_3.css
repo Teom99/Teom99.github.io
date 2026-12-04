@@ -25,7 +25,7 @@ body {
     position: relative; /* Added to position children absolutely relative to body */
 }
 
-.about-me img {
+.education img {
     width: 250px;
     height: 250px;
     filter: grayscale(1) contrast(1.05);
@@ -226,11 +226,6 @@ ul {
     visibility: visible;
 }
 
-/* Bullets stay hidden until their item starts streaming */
-.streamable li:not(.streamed)::marker {
-    color: transparent;
-}
-
 /* Ghost pointer on touch screens */
 .ghost-dot {
     position: absolute;
@@ -242,17 +237,6 @@ ul {
     background-color: var(--accent-color);
     box-shadow: 0 0 10px 3px rgba(22, 180, 241, 0.6);
     pointer-events: none;
-}
-
-/* Section text uses opacity instead of visibility, so screen readers can read it before it streams in */
-.stream-token.soft {
-    visibility: visible;
-    opacity: 0;
-    transition: opacity 0.08s ease;
-}
-
-.stream-token.soft.shown {
-    opacity: 1;
 }
 
 @keyframes blink {

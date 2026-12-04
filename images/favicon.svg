@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <radialGradient id="core" cx="36%" cy="32%" r="72%">
+      <stop offset="0" stop-color="#d6f6ff"/>
+      <stop offset=".32" stop-color="#16b4f1"/>
+      <stop offset="1" stop-color="#041c2b"/>
+    </radialGradient>
+    <radialGradient id="glow" r="50%">
+      <stop offset=".6" stop-color="#16b4f1" stop-opacity=".45"/>
+      <stop offset="1" stop-color="#16b4f1" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="#000"/>
+  <circle cx="32" cy="32" r="30" fill="url(#glow)"/>
+  <circle cx="32" cy="32" r="21" fill="url(#core)"/>
+  <!-- Two tilted orbits with nodes where they cross and at their tips: a sphere wired like a network -->
+  <g transform="rotate(-28 32 32)">
+    <g fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="1.5">
+      <ellipse cx="32" cy="32" rx="27" ry="9"/>
+      <ellipse cx="32" cy="32" rx="9" ry="27"/>
+    </g>
+    <g fill="#fff">
+      <circle cx="5" cy="32" r="2.6"/>
+      <circle cx="59" cy="32" r="2.6"/>
+      <circle cx="32" cy="5" r="2.6"/>
+      <circle cx="32" cy="59" r="2.6"/>
+      <circle cx="23.5" cy="23.5" r="1.8"/>
+      <circle cx="40.5" cy="40.5" r="1.8"/>
+      <circle cx="40.5" cy="23.5" r="1.8"/>
+      <circle cx="23.5" cy="40.5" r="1.8"/>
+    </g>
+  </g>
+</svg>
