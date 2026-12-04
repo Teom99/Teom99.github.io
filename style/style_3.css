@@ -186,6 +186,12 @@ ul {
     .column-left, .column-right {
         max-width: 100%; /* Full width for smaller screens */
     }
+
+    /* Room below the last link: on iPhone a tap near the bottom edge only brings back the browser bars,
+       so "All Courses" must never sit right at the end of the page */
+    .main-content {
+        padding-bottom: calc(120px + env(safe-area-inset-bottom, 0px));
+    }
 }
 
 /* Animation */

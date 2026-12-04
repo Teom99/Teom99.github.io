@@ -20,9 +20,20 @@ function ditherSphere() {
     const threshold = (x, y) => BAYER[(y & 7) * 8 + (x & 7)];
     let w, h, img, px, trail, cx, cy, r;
 
+    // Height of the viewport with the phone's address bar hidden (100lvh), so the canvas still covers
+    // the whole screen after the bar slides away; browsers without lvh fall back to innerHeight
+    const largeViewportHeight = () => {
+        const probe = document.createElement('div');
+        probe.style.cssText = 'position:fixed;top:0;height:100lvh;visibility:hidden;pointer-events:none';
+        document.body.append(probe);
+        const height = probe.offsetHeight;
+        probe.remove();
+        return Math.max(innerHeight, height);
+    };
+
     const resize = () => {
         w = canvas.width = Math.ceil(innerWidth / CELL);
-        h = canvas.height = Math.ceil(innerHeight / CELL);
+        h = canvas.height = Math.ceil(largeViewportHeight() / CELL);
         // Exact multiple of the cell size: a fractional scale would make some dither pixels bigger than others
         canvas.style.width = `${w * CELL}px`;
         canvas.style.height = `${h * CELL}px`;
@@ -131,7 +142,15 @@ function ditherSphere() {
     };
 
     resize();
-    window.addEventListener('resize', () => { resize(); if (reduceMotion) render(1, 0); });
+    // Phones fire resize whenever the address bar shows or hides while scrolling: rebuilding then would wipe the trails
+    // and move the sphere, so only a width change (rotation, desktop window resize) rebuilds the canvas
+    let width = innerWidth;
+    window.addEventListener('resize', () => {
+        if (innerWidth === width) return;
+        width = innerWidth;
+        resize();
+        if (reduceMotion) render(1, 0);
+    });
     if (reduceMotion) return render(1, 0); // static sphere, no currents
 
     const start = performance.now();
